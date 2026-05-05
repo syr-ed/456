@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三大美女，一大帅哥 · 快手纪念册</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: #f2f2f7;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 背景漂浮文字 */
+        .floating-texts {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none; z-index: 0;
+            overflow: hidden;
+        }
+        .float-text {
+            position: absolute;
+            font-size: 14px;
+            color: rgba(0,0,0,0.04);
+            font-weight: 600;
+            white-space: nowrap;
+            animation: drift 25s linear infinite;
+            letter-spacing: 1px;
+        }
+        @keyframes drift {
+            0% { transform: translate(0,0) rotate(0deg); opacity:0.08; }
+            25% { transform: translate(60px,-40px) rotate(2deg); opacity:0.2; }
+            50% { transform: translate(-30px,40px) rotate(-1.5deg); opacity:0.08; }
+            75% { transform: translate(-60px,-20px) rotate(1deg); opacity:0.15; }
+            100% { transform: translate(0,0) rotate(0deg); opacity:0.08; }
+        }
+
+        /* 上下滚动条 - 速度加快 */
+        .marquee-bar {
+            position: fixed; left: 0; width: 100%;
+            background: rgba(247,181,0,0.08);
+            border-top: 1px solid rgba(247,181,0,0.15);
+            border-bottom: 1px solid rgba(247,181,0,0.15);
+            padding: 5px 0; z-index: 2;
+            overflow: hidden; pointer-events: none;
+        }
+        .marquee-top { top: 0; }
+        .marquee-bottom { bottom: 0; }
+        .marquee-content {
+            display: flex; gap: 80px;
+            animation: marquee 15s linear infinite;
+            white-space: nowrap; font-size: 12px;
+            color: rgba(0,0,0,0.15); font-weight: 600;
+            letter-spacing: 2px;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* 水印 */
+        .watermark {
+            position: fixed; bottom: 10px; right: 16px;
+            font-size: 14px; color: rgba(0,0,0,0.08);
+            font-weight: 700; letter-spacing: 3px;
+            pointer-events: none; z-index: 999;
+            transform: rotate(-15deg);
+        }
+
+        .main-container {
+            position: relative; z-index: 1;
+            width: 100%; max-width: 600px;
+            background: #ffffff; border-radius: 32px;
+            box-shadow: 0 24px 48px rgba(0,0,0,0.08);
+            padding: 24px 18px 20px; text-align: center;
+            margin-top: 36px; margin-bottom: 36px;
+        }
+        .hidden-section { display: none !important; }
+
+        /* 登录 */
+        .login-area h1 {
+            font-size: 2rem; font-weight: 700; letter-spacing: 4px;
+            color: #1d1d1f; margin-bottom: 6px;
+        }
+        .login-area .subtitle { color: #8e8e93; margin-bottom: 24px; font-size: 0.9rem; }
+        .password-box { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+        .password-box input {
+            width: 180px; padding: 12px 16px;
+            border: 1.5px solid #d2d2d7; border-radius: 18px;
+            font-size: 16px; text-align: center; letter-spacing: 4px; outline: none;
+        }
+        .password-box input:focus {
+            border-color: #007aff; box-shadow: 0 0 0 3px rgba(0,122,255,0.1);
+        }
+        .btn-primary {
+            background: #007aff; color: white; border: none;
+            padding: 12px 24px; border-radius: 18px;
+            font-size: 15px; font-weight: 600; cursor: pointer; letter-spacing: 1px;
+        }
+        .error-msg { color: #ff3b30; font-size: 14px; margin-top: 10px; }
+
+        /* 作者大卡片 */
+        .author-banner {
+            background: linear-gradient(135deg, #fff7d6, #ffe08a);
+            border: 2px solid #f7b500; border-radius: 24px;
+            padding: 18px 14px; margin-bottom: 12px;
+            box-shadow: 0 8px 20px rgba(247,181,0,0.25);
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 10px; cursor: pointer; transition: 0.25s;
+        }
+        .author-banner:hover {
+            box-shadow: 0 12px 28px rgba(247,181,0,0.4); transform: translateY(-2px);
+        }
+        .author-left { display: flex; align-items: center; gap: 12px; }
+        .author-avatar {
+            width: 56px; height: 56px; border-radius: 50%;
+            background: linear-gradient(135deg, #f7b500, #ff8c00);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 30px; color: white; box-shadow: 0 4px 12px rgba(247,181,0,0.4);
+        }
+        .author-info { text-align: left; }
+        .author-tag {
+            font-size: 12px; background: #f7b500; color: white;
+            border-radius: 10px; padding: 2px 10px; font-weight: 700;
+            letter-spacing: 1px; display: inline-block; margin-bottom: 2px;
+        }
+        .author-name { font-size: 1.3rem; font-weight: 700; color: #1d1d1f; letter-spacing: 1px; }
+        .author-intro { font-size: 0.75rem; color: #6e6e73; }
+        .author-ks-btn {
+            background: #ff6b00; color: white; border: none;
+            padding: 12px 20px; border-radius: 20px;
+            font-size: 15px; font-weight: 600; letter-spacing: 1px;
+            cursor: pointer; white-space: nowrap; transition: 0.2s;
+        }
+        .author-ks-btn:hover { background: #e05d00; }
+
+        /* 投稿按钮 */
+        .contribute-btn {
+            background: #007aff; color: white; border: none;
+            padding: 12px 24px; border-radius: 20px;
+            font-size: 15px; font-weight: 600; letter-spacing: 1px;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+            margin-bottom: 16px; transition: 0.2s;
+            box-shadow: 0 4px 12px rgba(0,122,255,0.15);
+        }
+        .contribute-btn:hover {
+            background: #005fcc; transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(0,122,255,0.25);
+        }
+
+        /* 四宫格 */
+        .card-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        @media (max-width: 420px) {
+            .card-grid { gap: 10px; }
+        }
+        .person-card {
+            background: #ffffff; border: 1.5px solid #e5e5ea;
+            border-radius: 20px; padding: 14px 8px;
+            cursor: pointer; transition: 0.2s;
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+        .person-card:hover {
+            border-color: #007aff; box-shadow: 0 6px 16px rgba(0,122,255,0.1);
+            transform: translateY(-2px);
+        }
+        .avatar {
+            width: 48px; height: 48px; border-radius: 50%;
+            background: linear-gradient(135deg, #007aff, #5856d6);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; color: white; box-shadow: 0 4px 10px rgba(0,122,255,0.2);
+        }
+        .name { font-size: 0.95rem; font-weight: 600; color: #1d1d1f; letter-spacing: 1px; }
+        .card-desc {
+            font-size: 0.65rem; color: #8e8e93; line-height: 1.3;
+            text-align: center; padding: 0 2px;
+        }
+        .card-ks {
+            background: #ff6b00; color: white; border: none;
+            padding: 5px 12px; border-radius: 14px;
+            font-size: 11px; font-weight: 600; cursor: pointer;
+            letter-spacing: 0.5px; display: flex; align-items: center; gap: 4px;
+        }
+
+        /* 弹窗 */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.4); backdrop-filter: blur(8px);
+            z-index: 200; display: flex; align-items: center;
+            justify-content: center; padding: 20px;
+        }
+        .modal {
+            background: #ffffff; border-radius: 28px; padding: 28px 22px;
+            max-width: 400px; width: 100%; text-align: center;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.2);
+            animation: modalPop 0.25s ease;
+        }
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.92) translateY(16px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal h3 { font-size: 1.4rem; margin-bottom: 6px; letter-spacing: 2px; color: #1d1d1f; }
+        .self-intro, .rules-box {
+            color: #6e6e73; font-size: 0.9rem; margin-bottom: 14px;
+            line-height: 1.5; background: #f9f9fb; border-radius: 16px; padding: 10px;
+            text-align: left;
+        }
+        .access-section { background: #f9f9fb; border-radius: 18px; padding: 14px; margin: 12px 0; }
+        .access-section input {
+            width: 60%; padding: 10px 12px; border: 1px solid #d2d2d7;
+            border-radius: 14px; font-size: 15px; text-align: center;
+            letter-spacing: 3px; outline: none; margin-right: 6px;
+        }
+        .access-section input:focus {
+            border-color: #007aff; box-shadow: 0 0 0 3px rgba(0,122,255,0.1);
+        }
+        .access-section button {
+            padding: 10px 18px; background: #007aff; color: white;
+            border: none; border-radius: 14px; font-weight: 600; cursor: pointer;
+        }
+        .access-error { color: #ff3b30; font-size: 13px; margin-top: 6px; }
+        .forget-link {
+            color: #007aff; font-size: 13px; cursor: pointer;
+            margin-top: 4px; display: inline-block; text-decoration: underline;
+        }
+        .secret-question-box {
+            background: #f9f9fb; border-radius: 16px;
+            padding: 12px; margin-top: 8px; display: none;
+        }
+        .media-section { margin: 10px 0; }
+        .zone-tabs {
+            display: flex; gap: 8px; justify-content: center; margin-bottom: 12px;
+        }
+        .zone-tab {
+            padding: 8px 24px; border-radius: 20px; border: 1px solid #d2d2d7;
+            background: #f5f5f7; font-weight: 500; cursor: pointer;
+            transition: 0.2s; font-size: 14px;
+        }
+        .zone-tab.active { background: #007aff; color: white; border-color: #007aff; }
+        .video-list { display: flex; flex-direction: column; gap: 8px; }
+        .video-item {
+            background: #f9f9fb; border-radius: 12px;
+            padding: 6px 0 2px; overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .video-item video {
+            width: 100%; border-radius: 0 0 12px 12px; display: block;
+        }
+        .video-label { font-size: 12px; color: #8e8e93; margin-bottom: 2px; }
+        .switch-btn {
+            padding: 6px 16px; border-radius: 16px; border: 1px solid #d2d2d7;
+            background: #f5f5f7; font-size: 14px; cursor: pointer;
+        }
+        .switch-btn.active { background: #007aff; color: white; border-color: #007aff; }
+        .media-container {
+            border-radius: 16px; overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 12px;
+        }
+        .media-container img, .media-container video { width: 100%; display: block; }
+        .ks-btn-big {
+            background: #ff6b00; color: white; border: none;
+            padding: 10px 24px; border-radius: 18px; font-size: 15px;
+            font-weight: 600; letter-spacing: 0.5px; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 6px; margin: 4px 0;
+        }
+        .close-modal {
+            margin-top: 10px; background: transparent;
+            border: 1px solid #c6c6c8; color: #8e8e93;
+            padding: 8px 20px; border-radius: 18px; cursor: pointer;
+        }
+        .no-media {
+            color: #8e8e93; padding: 20px; background: #f9f9fb;
+            border-radius: 16px; margin: 10px 0; font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 背景漂浮文字 -->
+    <div class="floating-texts" id="floatingTexts"></div>
+
+    <!-- 顶部滚动条 -->
+    <div class="marquee-bar marquee-top">
+        <div class="marquee-content" id="marqueeTop"></div>
+    </div>
+    <!-- 底部滚动条 -->
+    <div class="marquee-bar marquee-bottom">
+        <div class="marquee-content" id="marqueeBottom"></div>
+    </div>
+
+    <!-- 水印 -->
+    <div class="watermark">锅盖头</div>
+
+    <!-- 主容器 -->
+    <div class="main-container" id="mainContainer">
+        <!-- 密码登录 -->
+        <div class="login-area" id="loginSection">
+            <h1>🌸 三大美女，一大帅哥</h1>
+            <p class="subtitle">快手纪念册 · 输入密码开启</p>
+            <div class="password-box">
+                <input type="password" id="passwordInput" placeholder="密码" maxlength="20">
+                <button class="btn-primary" onclick="checkGlobalPassword()">打开相册</button>
+            </div>
+            <p class="error-msg" id="globalError"></p>
+        </div>
+
+        <!-- 相册区（初始隐藏） -->
+        <div class="hidden-section" id="gallerySection">
+            <!-- 作者大卡片 -->
+            <div class="author-banner" id="authorBanner">
+                <div class="author-left">
+                    <div class="author-avatar">👑</div>
+                    <div class="author-info">
+                        <span class="author-tag">作者</span>
+                        <div class="author-name">锅盖头</div>
+                        <div class="author-intro">擅长编程，给大家娱乐，搞导航网页</div>
+                    </div>
+                </div>
+                <button class="author-ks-btn">🏠 快手主页</button>
+            </div>
+
+            <!-- 投稿按钮 -->
+            <button class="contribute-btn" onclick="showContributeRules()">📬 我要投稿</button>
+
+            <!-- 四宫格 -->
+            <div class="card-grid" id="cardGrid"></div>
+        </div>
+    </div>
+
+    <!-- 弹窗 -->
+    <div class="modal-overlay hidden-section" id="modalOverlay">
+        <div class="modal" id="modalContent"></div>
+    </div>
+
+    <script>
+        // ==================== 配置 ====================
+        const GLOBAL_PASSWORD = "666";
+
+        const people = [
+            {
+                id: "haiwang",
+                name: "海旺",
+                icon: "🌊",
+                gender: "女",
+                intro: "老鼠子可爱，性格开朗，阳光小女生，笑起来超甜，是大家的开心果。",
+                needCode: false,
+                accessCode: "",
+                secretQuestion: "",
+                secretAnswer: "",
+                hasMedia: false,
+                media: {},
+                kuaishou: "https://v.kuaishou.com/nuvAVuP9"
+            },
+            {
+                id: "aihua",
+                name: "爱华",
+                icon: "🌸",
+                gender: "女",
+                intro: "人长得漂亮，身材又好，人见人爱，花见花开，车见车爆胎。喜欢穿裙子，气质温柔，回头率超高。",
+                needCode: true,
+                accessCode: "123",
+                secretQuestion: "你妈妈是谁？",
+                secretAnswer: "朱丽华",
+                hasMedia: true,
+                media: {
+                    photo: "photos/aihua.jpg",
+                    video: "videos/aihua.mp4"
+                },
+                kuaishou: "https://v.kuaishou.com/KzosgF3a"
+            },
+            {
+                id: "pare",
+                name: "怕热八楼",
+                icon: "🔥",
+                gender: "女",
+                intro: "阳光美丽动人，人见人爱，车见车爆胎。性格直爽，走到哪里都是焦点。",
+                needCode: true,
+                accessCode: "456",
+                secretQuestion: "你小学谈过几任？",
+                secretAnswer: "一任",
+                hasMedia: true,
+                media: {
+                    photo: "photos/pare.jpg",
+                    video: "videos/pare.mp4"
+                },
+                kuaishou: "https://v.kuaishou.com/nn82mSZF"
+            },
+            {
+                id: "zhiming",
+                name: "志明",
+                icon: "🎸",
+                gender: "男",
+                intro: "帅气牛逼，飞机头碎盖，潮流引领者，走到哪都自带光环。",
+                needCode: true,
+                accessCode: "789",
+                secretQuestion: "你妈妈是谁？",
+                secretAnswer: "彭斌连",
+                hasMedia: true,
+                media: {
+                    childhood: [
+                        "videos/zhiming_child1.mp4",
+                        "videos/zhiming_child2.mp4"
+                    ],
+                    grownup: [
+                        "videos/zhiming_grown1.mp4"
+                    ]
+                },
+                kuaishou: "https://v.kuaishou.com/nA91L7ML"
+            }
+        ];
+
+        const authorData = {
+            id: "author",
+            name: "锅盖头",
+            icon: "👑",
+            intro: "娱乐认准锅盖头🥰,给大家娱乐，搞导航网页。",
+            kuaishou: "https://v.kuaishou.com/niWv8Ppw"
+        };
+
+        let currentPerson = null;
+        let unlockedMedia = false;
+        let currentZone = "childhood";
+
+        // ==================== 漂浮文字和滚动条 ====================
+        function createFloatingTexts() {
+            const container = document.getElementById("floatingTexts");
+            const texts = [
+                "该网站由快手锅盖头提供",
+                "百分之百加密，不会泄露",
+                "需要访问码联系锅盖头",
+                "快手搜索：锅盖头",
+                "三大美女一大帅哥纪念册",
+                "锅盖头出品必属精品",
+                "加密过的，放心不会泄露任何人的隐私",
+                "如果还想要的话，继续投稿，下次还可以继续增加更多人的照片"
+            ];
+            for (let i = 0; i < 14; i++) {
+                const span = document.createElement("span");
+                span.className = "float-text";
+                span.textContent = texts[i % texts.length];
+                span.style.top = Math.random() * 95 + "%";
+                span.style.left = Math.random() * 85 + "%";
+                span.style.animationDuration = (20 + Math.random() * 20) + "s";
+                span.style.animationDelay = Math.random() * 12 + "s";
+                container.appendChild(span);
+            }
+        }
+
+        function createMarquee() {
+            const topBar = document.getElementById("marqueeTop");
+            const bottomBar = document.getElementById("marqueeBottom");
+            const msg = "★ 该网站由快手锅盖头提供 ★ 百分之百加密，不会泄露隐私 ★ 想要访问码？联系锅盖头 ★ 继续投稿，下次还能增加更多人 ★ ";
+            const repeatMsg = msg.repeat(5);
+            topBar.innerHTML = `<span>${repeatMsg}</span>`;
+            bottomBar.innerHTML = `<span>${repeatMsg}</span>`;
+        }
+
+        createFloatingTexts();
+        createMarquee();
+
+        // ==================== 渲染卡片 ====================
+        function renderCards() {
+            const grid = document.getElementById("cardGrid");
+            grid.innerHTML = "";
+            people.forEach(p => {
+                const card = document.createElement("div");
+                card.className = "person-card";
+                card.innerHTML = `
+                    <div class="avatar">${p.icon}</div>
+                    <div class="name">${p.name}</div>
+                    <div class="card-desc">${p.intro.substring(0, 30)}...</div>
+                    <button class="card-ks">🏠 快手</button>
+                `;
+                card.addEventListener("click", (e) => {
+                    if (e.target.classList.contains("card-ks")) {
+                        e.stopPropagation();
+                        window.open(p.kuaishou, "_blank");
+                        return;
+                    }
+                    openPersonModal(p);
+                });
+                card.querySelector(".card-ks").addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    window.open(p.kuaishou, "_blank");
+                });
+                grid.appendChild(card);
+            });
+        }
+
+        // 作者事件
+        document.getElementById("authorBanner").addEventListener("click", function(e) {
+            if (e.target.classList.contains("author-ks-btn")) {
+                e.stopPropagation();
+                window.open(authorData.kuaishou, "_blank");
+                return;
+            }
+            openAuthorModal();
+        });
+        document.querySelector(".author-ks-btn").addEventListener("click", function(e) {
+            e.stopPropagation();
+            window.open(authorData.kuaishou, "_blank");
+        });
+
+        function openAuthorModal() {
+            const overlay = document.getElementById("modalOverlay");
+            const content = document.getElementById("modalContent");
+            overlay.classList.remove("hidden-section");
+            document.body.style.overflow = "hidden";
+            content.innerHTML = `
+                <h3>👑 ${authorData.name}</h3>
+                <div class="self-intro">${authorData.intro}</div>
+                <div class="no-media">
+                    🛡️ 该服务器由快手锅盖头提供<br>
+                    🔒 加密过的，放心不会泄露任何人的隐私<br>
+                    🔑 需要访问码？直接联系锅盖头<br>
+                    📬 如果还想要的话，继续投稿，下次还能增加更多人的照片
+                </div>
+                <button class="ks-btn-big" onclick="window.open('${authorData.kuaishou}','_blank')">🏠 快手主页（涨粉点这里）</button>
+                <br><button class="close-modal" onclick="closeModal()">关闭</button>
+            `;
+            currentPerson = null;
+        }
+
+        // 投稿弹窗
+        function showContributeRules() {
+            const overlay = document.getElementById("modalOverlay");
+            const content = document.getElementById("modalContent");
+            overlay.classList.remove("hidden-section");
+            document.body.style.overflow = "hidden";
+            content.innerHTML = `
+                <h3>📬 投稿规则</h3>
+                <div class="rules-box">
+                    <p>📌 想要上墙？请准备：<br><br>
+                    1️⃣ <b>本人的照片或视频</b><br>
+                    2️⃣ <b>你的快手主页链接</b><br>
+                    3️⃣ <b>简单的自我介绍</b>（可选）<br><br>
+                    然后将以上内容发送到快手<b>锅盖头</b>，<br>
+                    经过审核后就能出现在纪念册里啦！<br><br>
+                    🔒 所有内容加密保护，放心投稿。
+                </div>
+                <button class="ks-btn-big" onclick="window.open('${authorData.kuaishou}','_blank')">🏠 去找锅盖头投稿</button>
+                <br><button class="close-modal" onclick="closeModal()">关闭</button>
+            `;
+        }
+
+        // ==================== 全局密码 ====================
+        function checkGlobalPassword() {
+            const input = document.getElementById("passwordInput").value;
+            const err = document.getElementById("globalError");
+            if (input === GLOBAL_PASSWORD) {
+                document.getElementById("loginSection").classList.add("hidden-section");
+                document.getElementById("gallerySection").classList.remove("hidden-section");
+                err.textContent = "";
+                renderCards();
+            } else {
+                err.textContent = "密码错误";
+                document.getElementById("passwordInput").value = "";
+                document.getElementById("passwordInput").focus();
+            }
+        }
+        document.getElementById("passwordInput").addEventListener("keypress", e => {
+            if (e.key === "Enter") checkGlobalPassword();
+        });
+
+        // ==================== 人物弹窗 ====================
+        function openPersonModal(person) {
+            currentPerson = person;
+            unlockedMedia = false;
+            currentZone = "childhood";
+            const overlay = document.getElementById("modalOverlay");
+            const content = document.getElementById("modalContent");
+            overlay.classList.remove("hidden-section");
+            document.body.style.overflow = "hidden";
+
+            let html = `<h3>${person.icon} ${person.name}</h3>`;
+            html += `<div class="self-intro">${person.intro}</div>`;
+
+            if (person.id === "haiwang") {
+                html += `<div class="no-media">📭 暂时没有照片/视频<br>可通过快手联系她</div>
+                         <button class="ks-btn-big" onclick="window.open('${person.kuaishou}','_blank')">🏠 快手主页</button>
+                         <br><button class="close-modal" onclick="closeModal()">关闭</button>`;
+            } else if (person.id === "zhiming") {
+                html += `
+                    <div class="access-section" id="accessBox">
+                        <p style="font-size:0.9rem; margin-bottom:8px;">🔐 请输入访问码</p>
+                        <input type="password" id="accessInput" placeholder="访问码" maxlength="10">
+                        <button onclick="checkAccessCode()">确认</button>
+                        <div class="access-error" id="accessError"></div>
+                        <span class="forget-link" onclick="showSecretQuestion()">忘记密码？</span>
+                        <div class="secret-question-box" id="secretBox">
+                            <p style="font-size:0.85rem;">🤔 ${person.secretQuestion}</p>
+                            <input type="text" id="secretInput" placeholder="输入答案" style="width:70%; margin-top:6px;">
+                            <button onclick="checkSecretAnswer()" style="margin-top:6px;">验证</button>
+                            <div class="access-error" id="secretError"></div>
+                        </div>
+                    </div>
+                    <div id="mediaSection" style="display:none;">
+                        <div class="zone-tabs">
+                            <button class="zone-tab active" id="tabChildhood" onclick="switchZone('childhood')">👦 小时候</button>
+                            <button class="zone-tab" id="tabGrownup" onclick="switchZone('grownup')">🧑 长大后</button>
+                        </div>
+                        <div id="videoListContainer" class="video-list"></div>
+                    </div>
+                    <button class="ks-btn-big" onclick="window.open('${person.kuaishou}','_blank')">🏠 快手主页</button>
+                    <br><button class="close-modal" onclick="closeModal()">关闭</button>
+                `;
+            } else {
+                html += `
+                    <div class="access-section" id="accessBox">
+                        <p style="font-size:0.9rem; margin-bottom:8px;">🔐 请输入访问码</p>
+                        <input type="password" id="accessInput" placeholder="访问码" maxlength="10">
+                        <button onclick="checkAccessCode()">确认</button>
+                        <div class="access-error" id="accessError"></div>
+                        <span class="forget-link" onclick="showSecretQuestion()">忘记密码？</span>
+                        <div class="secret-question-box" id="secretBox">
+                            <p style="font-size:0.85rem;">🤔 ${person.secretQuestion}</p>
+                            <input type="text" id="secretInput" placeholder="输入答案" style="width:70%; margin-top:6px;">
+                            <button onclick="checkSecretAnswer()" style="margin-top:6px;">验证</button>
+                            <div class="access-error" id="secretError"></div>
+                        </div>
+                    </div>
+                    <div id="mediaSection" style="display:none;">
+                        <div class="media-switch">
+                            <button class="switch-btn active" id="switchPhoto" onclick="switchToPhoto()">📷 照片</button>
+                            <button class="switch-btn" id="switchVideo" onclick="switchToVideo()">🎬 视频</button>
+                        </div>
+                        <div class="media-container" id="mediaContainer"></div>
+                    </div>
+                    <button class="ks-btn-big" onclick="window.open('${person.kuaishou}','_blank')">🏠 快手主页</button>
+                    <br><button class="close-modal" onclick="closeModal()">关闭</button>
+                `;
+            }
+
+            content.innerHTML = html;
+
+            const accessInput = document.getElementById("accessInput");
+            const secretInput = document.getElementById("secretInput");
+            if (accessInput) {
+                accessInput.addEventListener("keypress", e => { if (e.key === "Enter") checkAccessCode(); });
+            }
+            if (secretInput) {
+                secretInput.addEventListener("keypress", e => { if (e.key === "Enter") checkSecretAnswer(); });
+            }
+        }
+
+        function showSecretQuestion() {
+            const box = document.getElementById("secretBox");
+            if (box) box.style.display = "block";
+        }
+
+        function checkAccessCode() {
+            const input = document.getElementById("accessInput");
+            const err = document.getElementById("accessError");
+            if (!input || !currentPerson) return;
+            if (input.value === currentPerson.accessCode) {
+                unlockMedia();
+                err.textContent = "";
+            } else {
+                err.textContent = "访问码错误，可尝试忘记密码";
+                input.value = "";
+            }
+        }
+
+        function checkSecretAnswer() {
+            const input = document.getElementById("secretInput");
+            const err = document.getElementById("secretError");
+            if (!input || !currentPerson) return;
+            if (input.value.trim() === currentPerson.secretAnswer) {
+                unlockMedia();
+                if (err) err.textContent = "";
+            } else {
+                if (err) err.textContent = "答案不对，再想想";
+                input.value = "";
+            }
+        }
+
+        function unlockMedia() {
+            unlockedMedia = true;
+            const accessBox = document.getElementById("accessBox");
+            const mediaSection = document.getElementById("mediaSection");
+            if (accessBox) accessBox.style.display = "none";
+            if (mediaSection) mediaSection.style.display = "block";
+
+            if (currentPerson.id === "zhiming") {
+                renderZhimingVideos();
+            } else {
+                switchToPhoto();
+            }
+        }
+
+        function switchZone(zone) {
+            currentZone = zone;
+            document.getElementById("tabChildhood").classList.toggle("active", zone === "childhood");
+            document.getElementById("tabGrownup").classList.toggle("active", zone === "grownup");
+            renderZhimingVideos();
+        }
+
+        function renderZhimingVideos() {
+            const container = document.getElementById("videoListContainer");
+            if (!container || !currentPerson || currentPerson.id !== "zhiming") return;
+            const videos = currentPerson.media[currentZone] || [];
+            container.innerHTML = videos.map((url, idx) => `
+                <div class="video-item">
+                    <div class="video-label">视频 ${idx + 1}</div>
+                    <video controls playsinline>
+                        <source src="${url}" type="video/mp4">
+                        视频无法播放
+                    </video>
+                </div>
+            `).join("");
+        }
+
+        function switchToPhoto() {
+            if (!currentPerson || !currentPerson.media.photo) return;
+            const container = document.getElementById("mediaContainer");
+            if (container) {
+                container.innerHTML = `<img src="${currentPerson.media.photo}" alt="照片" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22220%22%3E%3Crect fill=%22%23f0f0f5%22 width=%22300%22 height=%22220%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%238e8e93%22 font-size=%2216%22%3E照片加载失败%3C/text%3E%3C/svg%3E'">`;
+            }
+            document.getElementById("switchPhoto")?.classList.add("active");
+            document.getElementById("switchVideo")?.classList.remove("active");
+        }
+
+        function switchToVideo() {
+            if (!currentPerson || !currentPerson.media.video) return;
+            const container = document.getElementById("mediaContainer");
+            if (container) {
+                container.innerHTML = `<video controls playsinline><source src="${currentPerson.media.video}" type="video/mp4">视频无法播放</video>`;
+            }
+            document.getElementById("switchPhoto")?.classList.remove("active");
+            document.getElementById("switchVideo")?.classList.add("active");
+        }
+
+        function closeModal() {
+            document.getElementById("modalOverlay").classList.add("hidden-section");
+            document.body.style.overflow = "";
+            currentPerson = null;
+            unlockedMedia = false;
+        }
+
+        document.getElementById("modalOverlay").addEventListener("click", function(e) {
+            if (e.target === this) closeModal();
+        });
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape") closeModal();
+        });
+    </script>
+</body>
+</html>
